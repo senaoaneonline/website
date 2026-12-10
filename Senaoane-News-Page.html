@@ -394,7 +394,7 @@ function render(){
   feed.innerHTML = all.map(n=>`
     <article class="bg-white rounded-2xl shadow-sm overflow-hidden border">
       <div class="flex gap-3 p-4">
-        ${n.image?``:''}
+        ${n.image?`<img src="${n.image}" class="w-20 h-20 rounded-xl object-cover bg-gray-100">`:""}
         <div class="flex-1">
           <div class="text-[10px] font-bold text-[#E30613]">${n.category}</div>
           <h2 class="font-black text-[17px] leading-tight mt-1">${n.title}</h2>
