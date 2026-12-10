@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usizo Lwakho App - Book Help For Your Home</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#111;line-height:1.5}
+header{background:#0B2D6B;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10}
+header .top{display:flex;justify-content:space-between;align-items:center;max-width:1000px;margin:0 auto}
+.logo{font-size:22px;font-weight:900}
+.logo span{color:#25D366}
+.tag{font-size:12px;opacity:.9}
+nav{display:flex;gap:8px;max-width:1000px;margin:12px auto 0;overflow-x:auto;padding-bottom:2px}
+nav button{border:0;background:rgba(255,255,255,.18);color:#fff;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font-weight:700}
+nav button.active{background:#fff;color:#0B2D6B}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#0B2D6B,#0E9A5B);color:#fff;border-radius:18px;padding:24px}
+.hero h1{font-size:32px;line-height:1.1}
+.hero p{margin:12px 0;opacity:.95}
+.btn{display:inline-block;border:0;cursor:pointer;padding:12px 18px;border-radius:999px;font-weight:800;text-decoration:none;text-align:center}
+.btn-green{background:#25D366;color:#fff}
+.btn-white{background:#fff;color:#0B2D6B}
+.btn-dark{background:#0B2D6B;color:#fff}
+.btn-outline{background:#fff;color:#0B2D6B;border:2px solid #0B2D6B}
+.btn-block{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);cursor:pointer}
+.card h3{font-size:17px;margin:6px 0}
+.card p{font-size:13px;color:#555}
+.emoji{font-size:28px}
+.section{background:#fff;border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.section h2{font-size:20px;margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.step{background:#EEF6FF;border-radius:12px;padding:14px}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:15px;font-family:inherit}
+textarea{min-height:70px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.hero h1{font-size:26px}}
+.badge{display:inline-block;background:#E8FDF0;color:#0E7A3E;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.order-num{font-size:34px;font-weight:900;letter-spacing:1px;color:#0B2D6B;text-align:center;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+th{background:#f0f3f8}
+.small{font-size:13px;color:#555}
+.hidden{display:none}
+.footer{text-align:center;padding:20px;color:#666;font-size:13px}
+.stars{font-size:26px;cursor:pointer}
+.stars span{padding:2px}
+.notice{background:#FFF8E1;border:1px solid #FFE082;padding:12px;border-radius:12px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div><div class="logo">Usizo <span>Lwakho</span></div><div class="tag">Book help for your home • We come to you</div></div><div style="text-align:right;font-size:13px;font-weight:700">069 123 5736<br><span style="font-weight:400">Senaoane, Soweto</span></div></div>
+<nav>
+<button class="active" onclick="show('home',this)">Home</button>
+<button onclick="show('services',this)">Services</button>
+<button onclick="show('book',this)">Book</button>
+<button onclick="show('orders',this)">My Orders / Sheet</button>
+<button onclick="show('how',this)">How It Works</button>
+</nav>
+</header>
+
+<div class="wrap">
+<!-- HOME -->
+<div id="page-home">
+<div class="hero">
+<div class="badge">SOWETO • SENAOANE & SURROUNDS</div>
+<h1>Need help at home?<br>Book it. We come to you.</h1>
+<p>Washing, gardening, cleaning, baby care, Thuma Mina, IT help and Imisebenzi. Book for tomorrow or within 4 days. Pay on app or cash before service.</p>
+<button class="btn btn-green" onclick="goServices()">Browse services →</button>
+<button class="btn btn-white" onclick="show('how',document.querySelectorAll('nav button')[4])">How it works</button>
+<div class="notice" style="background:rgba(255,255,255,.18);border-color:transparent;color:#fff">Order number = date + time you press Send. Example: 13 Nov 2026 at 4:30 → <b>131126430</b></div>
+</div>
+
+<div class="section"><h2>Popular services</h2><div class="grid" id="popular"></div></div>
+
+<div class="section"><h2>How it works</h2><div class="steps">
+<div class="step"><b>1. Book</b><p>Pick a service, date, time, location and payment. Send.</p></div>
+<div class="step"><b>2. We call / WhatsApp</b><p>We confirm, arrange meeting and send our agent.</p></div>
+<div class="step"><b>3. Job done</b><p>Agent does the job. You sign off and rate the agent.</p></div>
+</div></div>
+</div>
+
+<!-- SERVICES -->
+<div id="page-services" class="hidden">
+<div class="section"><h2>All services</h2><p class="small">Tap a service to see what we do, how we do it, how we charge, and to book.</p><div class="grid" id="allServices"></div></div>
+</div>
+
+<!-- DETAIL + BOOK -->
+<div id="page-book" class="hidden">
+<div class="section" id="serviceDetail"></div>
+<div class="section">
+<h2>Book this service</h2>
+<p class="small">Fill in and press Send. Your order number will be created, WhatsApp will open, PDF will download, and order will save to Orders Sheet.</p>
+<form id="bookForm">
+<label>Service</label><input id="f_service" readonly>
+<div class="two">
+<div><label>Name & Surname *</label><input id="f_name" required placeholder="Full name"></div>
+<div><label>Contacts / Phone *</label><input id="f_phone" required placeholder="e.g. 069 123 5736"></div>
+</div>
+<div class="two">
+<div><label>Date *</label><input type="date" id="f_date" required><div class="small" id="dateHint"></div></div>
+<div><label>Time *</label><input type="time" id="f_time" required></div>
+</div>
+<label>Location / Address *</label><input id="f_location" required placeholder="Street, area, Soweto">
+<label>Quantity / Size</label><select id="f_qty"><option value="">Select if it applies</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option><option>Small size</option><option>Medium size</option><option>Large size</option></select>
+<label>Special Requests / Notes</label><textarea id="f_notes" placeholder="Gate code, extra details, when must it be finished?"></textarea>
+<label>Payment *</label><select id="f_pay" required><option value="Pay on App">Pay on App</option><option value="Pay Cash Before Service">Pay Cash Before Service</option></select>
+<div class="notice" id="priceNote"></div>
+<button class="btn btn-green btn-block" type="submit" style="margin-top:14px">Send Order → Create Order Number, WhatsApp & PDF</button>
+</form>
+</div>
+
+<div id="confirmBox" class="section hidden">
+<h2>Order created ✅</h2>
+<div class="small" style="text-align:center">Your Order Number</div>
+<div class="order-num" id="confirmNum"></div>
+<div id="confirmSummary" class="small"></div>
+<div style="display:grid;gap:10px;margin-top:14px">
+<a id="waBtn" class="btn btn-green" target="_blank">Send on WhatsApp</a>
+<button class="btn btn-dark" onclick="downloadCurrentPDF()">Download PDF Again</button>
+<button class="btn btn-outline" onclick="show('orders',document.querySelectorAll('nav button')[3])">View Orders Sheet</button>
+</div>
+<div class="section" style="box-shadow:none;padding:12px 0 0"><h3>Rate agent / Sign off job done</h3><div class="stars" id="stars"><span onclick="setStars(1)">☆</span><span onclick="setStars(2)">☆</span><span onclick="setStars(3)">☆</span><span onclick="setStars(4)">☆</span><span onclick="setStars(5)">☆</span></div><p class="small" id="starText">Tap stars after job is done.</p></div>
+</div>
+</div>
+
+<!-- ORDERS -->
+<div id="page-orders" class="hidden">
+<div class="section"><h2>My Orders / Orders Sheet</h2><p class="small">This is the spreadsheet record. Columns: Name & Surname, Order No, Contacts, Price basis, Requested Service, Date, Time, Location, Status. Saved on this device.</p>
+<input id="searchOrders" placeholder="Search name, order no, service..." oninput="renderOrders()" style="margin-top:10px">
+<select id="filterStatus" onchange="renderOrders()" style="margin-top:10px"><option value="">All statuses</option><option>New</option><option>Confirmed</option><option>Done</option></select>
+<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Order No</th><th>Name</th><th>Service</th><th>Date / Time</th><th>Contacts / Location</th><th>Price basis</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+<p class="small" id="ordersCount"></p>
+</div>
+</div>
+
+<!-- HOW -->
+<div id="page-how" class="hidden">
+<div class="section"><h2>How it works - full steps</h2>
+<p><b>1. Book:</b> Client books for service to be done next day or within 4 days. They set time and say when they need service finished. They pay on app or pay cash before service is rendered.</p>
+<p><b>2. We confirm:</b> We receive request and call / WhatsApp client to arrange meeting. Agent goes to do service.</p>
+<p><b>3. Close:</b> When done, client closes request by signing off job done and rating agent.</p>
+<h3 style="margin-top:14px">How we execute</h3>
+<ul style="margin-left:18px">
+<li><b>Washing:</b> Collection, drop-off or in-house. We use our own materials.</li>
+<li><b>House Maintenance:</b> After order and date is set, send worker at arranged time.</li>
+<li><b>Baby Care:</b> Call to confirm, introduce agent, send agent on requested date.</li>
+<li><b>Thuma Mina:</b> Call to confirm details, collect cash for items needed or collect items.</li>
+<li><b>Request IT:</b> Client brings device to us.</li>
+<li><b>Umcimbi:</b> Call to confirm. On date, send agents including other days.</li>
+</ul>
+<h3 style="margin-top:14px">PDF contains</h3><p class="small">Order number, Requested Service, Date, Service Duration, Time order was sent, Notes with duration and prices/charging basis.</p>
+</div>
+</div>
+
+<div class="footer">Usizo Lwakho App • WhatsApp 069 123 5736 • senaoaneonline1@gmail.com • Senaoane, Soweto • Order No = Date + Time you press Send</div>
+</div>
+
+<script>
+const SERVICES=[
+{id:'clothes',cat:'Washing',emoji:'👕',title:'Clothes Washing',what:'Clothes washing, sorted, washed and folded.',how:'Collection, drop-off or in-house. We use our own materials.',charge:'Charged per basket',duration:'Same day / next day, depending on baskets'},
+{id:'blankets',cat:'Washing',emoji:'🛏️',title:'Blankets Washing',what:'Blankets washed and dried.',how:'Collection, drop-off or in-house.',charge:'Charged per blanket',duration:'1 - 2 days'},
+{id:'carpet',cat:'Washing',emoji:'🧹',title:'Carpets & Sofas',what:'Carpets and sofas deep cleaned.',how:'In-house service at your place.',charge:'Charged per carpet / per sofa',duration:'2 - 4 hours'},
+{id:'tekkie',cat:'Washing',emoji:'👟',title:'Tekkie Wash & Shoe Cleaning',what:'Tekkies and shoes washed and cleaned.',how:'Drop-off or collection.',charge:'Charged per tekkie / per pair',duration:'1 - 2 days'},
+{id:'carwash',cat:'Washing',emoji:'🚗',title:'Car Wash',what:'Car wash inside and outside.',how:'At your place or drop-off.',charge:'Charged per car',duration:'1 - 2 hours'},
+{id:'grass',cat:'Gardening',emoji:'🌿',title:'Grass Cutting',what:'Grass cutting for yard.',how:'Agent comes with tools.',charge:'Charged per size - Small / Medium / Large',duration:'1 - 3 hours'},
+{id:'yard',cat:'Gardening',emoji:'🏡',title:'Yard Cleaning',what:'Yard cleaning and tidy up.',how:'Agent comes to your yard.',charge:'Charged per size',duration:'2 - 4 hours'},
+{id:'rubble',cat:'Gardening',emoji:'🧱',title:'Rubble Removal',what:'Rubble removal from yard.',how:'Collection and disposal.',charge:'Charged per size / load',duration:'Same day'},
+{id:'flowers',cat:'Gardening',emoji:'🌸',title:'Flowers - Sell & Plant',what:'Selling of flowers and planting them.',how:'We bring flowers and plant.',charge:'Per flower / per planting',duration:'1 - 2 hours'},
+{id:'houseclean',cat:'House Maintenance',emoji:'🧽',title:'House Cleaning',what:'House cleaning, regular clean.',how:'Worker sent at arranged time.',charge:'Per house / per rooms',duration:'2 - 5 hours'},
+{id:'spring',cat:'House Maintenance',emoji:'✨',title:'Spring Cleaning',what:'Deep spring cleaning.',how:'Worker team sent at arranged time.',charge:'Per house size',duration:'Half day / full day'},
+{id:'furniture',cat:'House Maintenance',emoji:'🛋️',title:'Furniture Re-arranging & Moving',what:'Furniture re-arranging and moving.',how:'Agents come to move.',charge:'Per job / per size',duration:'1 - 3 hours'},
+{id:'painting',cat:'House Maintenance',emoji:'🎨',title:'Painting',what:'Painting rooms / house.',how:'Painter sent after order.',charge:'Per room / per size',duration:'1 - 3 days'},
+{id:'window',cat:'House Maintenance',emoji:'🪟',title:'Window Wash',what:'Window wash.',how:'In-house.',charge:'Per window / per house',duration:'1 - 2 hours'},
+{id:'doors',cat:'House Maintenance',emoji:'🚪',title:'Doors Installation',what:'Doors installation.',how:'Installer sent.',charge:'Per door',duration:'1 - 3 hours'},
+{id:'fixes',cat:'House Maintenance',emoji:'🔧',title:'Minor Fixes - Heaters, Stoves, Iron, Fridge',what:'Minor fixes of heaters, stoves, iron, fridge and others.',how:'Agent checks and fixes where possible.',charge:'Per item / per job',duration:'1 - 2 hours'},
+{id:'umcimbi',cat:'Special Services',emoji:'🔥',title:'Imisebenzi / Umcimbi',what:'Arrival of cow, slaughtering, cutting meat, building fire, preparing pots on fire, cooking and cleaning up after event. For weddings, funerals and other events.',how:'After order, call to confirm. On date, send agents including other days.',charge:'Per event / per days',duration:'Event day + other days'},
+{id:'plumbing',cat:'Plumbing Services',emoji:'🚿',title:'Plumbing & Water',what:'Plumbing and water services.',how:'Plumber sent at arranged time.',charge:'Per job',duration:'1 - 3 hours'},
+{id:'electricity',cat:'Electricity',emoji:'💡',title:'Electricity Repairs',what:'Repairing of electricity.',how:'Electrician sent.',charge:'Per job',duration:'1 - 3 hours'},
+{id:'babycare',cat:'Baby Care',emoji:'👶',title:'Baby Care / Baby Sitting',what:'Baby sitting, after care, morning and after school care, drop and pick up from school, homework help, cooking and feeding, washing and ironing for child, weekend and night baby sitting.',how:'Call to confirm, introduce agent, send agent on requested date.',charge:'Per day / per hours',duration:'As booked'},
+{id:'thuma',cat:'Thuma Mina',emoji:'🏃',title:'Thuma Mina',what:'For old people and people with no time. Send for drop-offs or pick-ups, payments, shops, school, clinic, pick-ups of documents or anywhere.',how:'Call to confirm details, collect cash for items or collect items.',charge:'Per trip / per errand',duration:'Same day'},
+{id:'it',cat:'Request IT',emoji:'💻',title:'Request IT',what:'Laptops, computers, printers set-up, maintenance, update and repairs. Software installs, upgrades. Set-up of new devices like TV channels or new computers.',how:'Client brings device to us.',charge:'Per device / per job',duration:'Same day / 1 - 2 days'},
+];
+let currentService=SERVICES[0];
+let currentOrder=null;
+let starRating=0;
+
+function show(page,btn){
+['home','services','book','orders','how'].forEach(p=>document.getElementById('page-'+p).classList.add('hidden'));
+document.getElementById('page-'+page).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn) btn.classList.add('active');
+if(page==='orders') renderOrders();
+window.scrollTo(0,0);
+}
+function goServices(){show('services',document.querySelectorAll('nav button')[1])}
+function renderCards(){
+const pop=document.getElementById('popular');
+pop.innerHTML=SERVICES.slice(0,6).map(s=>`<div class="card" onclick="openService('${s.id}')"><div class="emoji">${s.emoji}</div><h3>${s.title}</h3><p>${s.cat} • ${s.charge}</p></div>`).join('');
+const all=document.getElementById('allServices');
+all.innerHTML=SERVICES.map(s=>`<div class="card" onclick="openService('${s.id}')"><div class="emoji">${s.emoji}</div><div class="badge">${s.cat}</div><h3>${s.title}</h3><p>${s.what}</p><p><b>${s.charge}</b></p></div>`).join('');
+}
+function openService(id){
+currentService=SERVICES.find(s=>s.id===id);
+document.getElementById('f_service').value=currentService.title+' - '+currentService.cat;
+document.getElementById('serviceDetail').innerHTML=`<div class="emoji">${currentService.emoji}</div><div class="badge">${currentService.cat}</div><h2>${currentService.title}</h2><p><b>What we do:</b> ${currentService.what}</p><p><b>How we do it:</b> ${currentService.how}</p><p><b>How we charge:</b> ${currentService.charge}</p><p><b>Duration:</b> ${currentService.duration}</p>`;
+document.getElementById('priceNote').innerHTML=`<b>Price:</b> To be confirmed on call / WhatsApp - charged ${currentService.charge.toLowerCase()}. Duration: ${currentService.duration}.`;
+document.getElementById('confirmBox').classList.add('hidden');
+show('book',document.querySelectorAll('nav button')[2]);
+}
+function setupDate(){
+const d=new Date(); d.setDate(d.getDate()+1);
+const min=d.toISOString().split('T')[0];
+const d2=new Date(); d2.setDate(d2.getDate()+4);
+const max=d2.toISOString().split('T')[0];
+const el=document.getElementById('f_date');
+el.min=min; el.max=max; el.value=min;
+document.getElementById('dateHint').textContent=`Book for tomorrow to 4 days ahead: ${min} to ${max}`;
+}
+function makeOrderNumber(now){
+const dd=String(now.getDate()).padStart(2,'0');
+const mm=String(now.getMonth()+1).padStart(2,'0');
+const yy=String(now.getFullYear()).slice(2);
+const hh=String(now.getHours()).padStart(2,'0');
+const min=String(now.getMinutes()).padStart(2,'0');
+return dd+mm+yy+hh+min;
+}
+function getOrders(){try{return JSON.parse(localStorage.getItem('usizo_orders')||'[]')}catch(e){return[]}}
+function saveOrders(list){localStorage.setItem('usizo_orders',JSON.stringify(list))}
+function waLink(order){
+const msg=`Hello Usizo Lwakho, I want to book:%0AOrder No: ${order.orderNo}%0ARequested Service: ${order.service}%0ADate: ${order.date}%0ATime: ${order.time}%0ALocation: ${order.location}%0AName: ${order.name}%0AContacts: ${order.phone}%0APayment: ${order.pay}%0AQuantity/Size: ${order.qty}%0ASpecial Requests: ${order.notes}%0APrice basis: ${order.charge}%0ADuration: ${order.duration}`;
+return `https://wa.me/27691235736?text=${msg}`;
+}
+document.getElementById('bookForm').addEventListener('submit',function(e){
+e.preventDefault();
+const now=new Date();
+const orderNo=makeOrderNumber(now);
+const order={
+orderNo, service:document.getElementById('f_service').value, name:document.getElementById('f_name').value, phone:document.getElementById('f_phone').value, date:document.getElementById('f_date').value, time:document.getElementById('f_time').value, location:document.getElementById('f_location').value, qty:document.getElementById('f_qty').value, notes:document.getElementById('f_notes').value, pay:document.getElementById('f_pay').value, charge:currentService.charge, duration:currentService.duration, sentAt:now.toLocaleString(), status:'New', rating:0
+};
+const list=getOrders(); list.unshift(order); saveOrders(list);
+currentOrder=order;
+document.getElementById('confirmNum').textContent=orderNo;
+document.getElementById('confirmSummary').innerHTML=`<b>${order.service}</b><br>${order.date} at ${order.time} • ${order.location}<br>${order.name} • ${order.phone} • ${order.pay}<br>Sent: ${order.sentAt}<br>Charge: ${order.charge} • Duration: ${order.duration}`;
+document.getElementById('waBtn').href=waLink(order);
+document.getElementById('confirmBox').classList.remove('hidden');
+downloadPDF(order);
+window.open(waLink(order),'_blank');
+document.getElementById('confirmBox').scrollIntoView({behavior:'smooth'});
+});
+function downloadPDF(order){
+order=order||currentOrder; if(!order) return;
+const {jsPDF}=window.jspdf; const doc=new jsPDF();
+doc.setFontSize(20); doc.text('USIZO LWAKHO APP',20,20);
+doc.setFontSize(11); doc.text('Order Confirmation',20,30);
+doc.setFontSize(14); doc.text('Order No: '+order.orderNo,20,42);
+doc.setFontSize(11);
+let y=54;
+const lines=[`Requested Service: ${order.service}`,`Date: ${order.date}`,`Time: ${order.time}`,`Time order was sent: ${order.sentAt}`,`Service Duration: ${order.duration}`,`Name & Surname: ${order.name}`,`Contacts: ${order.phone}`,`Location: ${order.location}`,`Payment: ${order.pay}`,`Quantity / Size: ${order.qty}`,`Price basis: ${order.charge}`,`Notes: ${order.notes||''}`,``, 'Notes: This order gives details about the selected service, duration and charging basis.','We will call / WhatsApp to confirm and arrange meeting.'];
+lines.forEach(l=>{const split=doc.splitTextToSize(l,170); doc.text(split,20,y); y+=split.length*6+2});
+doc.text('WhatsApp: 069 123 5736 | senaoaneonline1@gmail.com',20,y+10);
+doc.save('Usizo-Order-'+order.orderNo+'.pdf');
+}
+function downloadCurrentPDF(){downloadPDF(currentOrder)}
+function setStars(n){
+starRating=n;
+document.querySelectorAll('#stars span').forEach((s,i)=>{s.textContent=i<n?'★':'☆'});
+document.getElementById('starText').textContent=`You rated ${n} / 5. Thank you!`;
+if(currentOrder){const list=getOrders(); const f=list.find(o=>o.orderNo===currentOrder.orderNo); if(f){f.rating=n; f.status='Done'; saveOrders(list)}}
+}
+function renderOrders(){
+const q=(document.getElementById('searchOrders').value||'').toLowerCase();
+const f=document.getElementById('filterStatus').value;
+let list=getOrders().filter(o=>(!f||o.status===f)&&JSON.stringify(o).toLowerCase().includes(q));
+document.getElementById('ordersCount').textContent=`${list.length} orders shown • ${getOrders().length} total saved`;
+document.getElementById('ordersBody').innerHTML=list.map((o,i)=>`<tr><td><b>${o.orderNo}</b><br><span class="small">${o.sentAt}</span></td><td>${o.name}</td><td>${o.service}</td><td>${o.date}<br>${o.time}</td><td>${o.phone}<br>${o.location}</td><td>${o.charge}<br>${o.duration}</td><td><select onchange="changeStatus('${o.orderNo}',this.value)"><option ${o.status==='New'?'selected':''}>New</option><option ${o.status==='Confirmed'?'selected':''}>Confirmed</option><option ${o.status==='Done'?'selected':''}>Done</option></select><br>${o.rating?('★'.repeat(o.rating)):''}</td><td><a href="${waLink(o)}" target="_blank">WhatsApp</a> • <a href="#" onclick="rePDF('${o.orderNo}');return false">PDF</a> • <a href="#" onclick="delOrder('${o.orderNo}');return false">Delete</a></td></tr>`).join('')||'<tr><td colspan="8">No orders yet. Make your first booking.</td></tr>';
+}
+function changeStatus(no,val){const list=getOrders(); const f=list.find(o=>o.orderNo===no); if(f){f.status=val; saveOrders(list); renderOrders();}}
+function rePDF(no){const o=getOrders().find(x=>x.orderNo===no); if(o) downloadPDF(o)}
+function delOrder(no){if(confirm('Delete this order?')){saveOrders(getOrders().filter(o=>o.orderNo!==no)); renderOrders();}}
+renderCards(); setupDate(); openService('clothes'); show('home',document.querySelectorAll('nav button')[0]);
+</script>
+</body>
+</html>
