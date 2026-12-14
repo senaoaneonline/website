@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usizo Lwakho – Book a Service</title>
+<meta name="claude:search" content="Usizo Lwakho is a household help booking website from Soweto. Pick a service such as washing, gardening, house maintenance, baby care, errands or IT help, fill in an order form, and send the order by WhatsApp with a PDF order slip. Similar to a handyman or home services booking app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1d2a24;--mute:#5d6b63;--brand:#0f7a4d;--brand2:#e8a317;--line:#e3ddd2;--r:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121815;--card:#1b241f;--ink:#eef3ef;--mute:#a3b3a9;--brand:#3fcf8e;--brand2:#f2b83a;--line:#2d3a33}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--brand);color:#fff;padding:22px 18px 26px}
+header h1{margin:0;font-size:1.6rem}header p{margin:4px 0 0;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile,.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tile{display:flex;flex-direction:column;gap:6px;min-height:110px}.tile:hover,.item:hover{border-color:var(--brand)}
+.tile .ic{font-size:1.8rem}.tile b{font-size:1.02rem}.tile small{color:var(--mute)}
+.item{width:100%;display:block;margin-bottom:10px}.item small{display:block;color:var(--mute)}
+.back{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px}
+h2{margin:6px 0 12px}.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.box h3{margin:0 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}.box p{margin:0}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.send{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.alt{background:var(--card);color:var(--brand);border:1px solid var(--brand)}
+.err{color:#c0392b;margin-top:8px;min-height:1.2em}
+.done{text-align:center}.done .no{font-size:1.7rem;font-weight:800;color:var(--brand);letter-spacing:.04em}
+.steps{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Usizo Lwakho</h1><p>Household help, booked in minutes. We come to you.</p></header>
+<main id="app"></main>
+<footer>Book today, we confirm by call or WhatsApp. <span id="admin"></span></footer>
+<script>
+var WA="27000000000"; // TODO: replace with the business WhatsApp number (country code, no +)
+var LOGO_PAY=["Pay cash before service","Pay on the app (we will send details)"];
+var C=[
+{id:"wash",ic:"🧺",t:"Washing",d:"Clothes, carpets, blankets, tekkies, cars",how:"Collect or drop off your items, or we come to you and wash on site using our own materials.",extra:{l:"Quantity (baskets / items / cars)",ph:"e.g. 2 baskets"},
+ s:[["Clothes washing","Charged per basket"],["Carpets & sofas","Charged per carpet"],["Blankets","Charged per blanket"],["Tekkie & shoe washing","Charged per tekkie"],["Car wash","Charged per car"]]},
+{id:"garden",ic:"🌿",t:"Gardening",d:"Grass, yards, rubble, flowers",how:"We send an agent to your yard with the right tools.",extra:{l:"Yard size",ph:"e.g. small / medium / large"},
+ s:[["Grass cutting","Charged per size"],["Yard cleaning","Charged per size"],["Rubble removal","Charged per size"],["Weed removal","Quoted on confirmation"],["Flowers: selling & planting","Quoted on confirmation"]]},
+{id:"house",ic:"🏠",t:"House Maintenance",d:"Cleaning, painting, minor fixes",how:"After the order is made and the date is set, our worker comes at the arranged time.",extra:{l:"Describe the job",ph:"e.g. 3-bedroom house, 2 windows"},
+ s:[["House cleaning","Quoted on confirmation"],["Spring cleaning","Quoted on confirmation"],["Furniture re-arranging & moving","Quoted on confirmation"],["Painting","Quoted on confirmation"],["Window washing","Quoted on confirmation"],["Door installations","Quoted on confirmation"],["Minor electrical fixes (heaters, stoves, iron, fridge)","Quoted on confirmation"]]},
+{id:"special",ic:"🐄",t:"Special Services",d:"Umcimbi: weddings, funerals, events",how:"After the order we call to confirm. On the date we send agents to do the job, including the other days.",extra:{l:"Event type & number of guests",ph:"e.g. funeral, 120 guests"},
+ s:[["Imisebenzi (slaughtering, meat, fire, pots, cooking, clean-up)","Quoted on confirmation"]]},
+{id:"plumb",ic:"🚰",t:"Plumbing",d:"Plumbing and water",how:"We confirm the problem by phone, then send a plumber.",extra:{l:"What is the problem?",ph:"e.g. leaking tap"},s:[["Plumbing & water services","Quoted on confirmation"]]},
+{id:"elec",ic:"💡",t:"Electricity",d:"Electrical repairs",how:"We confirm the problem by phone, then send an electrician.",extra:{l:"What is the problem?",ph:"e.g. plug not working"},s:[["Electrical repairs","Quoted on confirmation"]]},
+{id:"baby",ic:"👶",t:"Baby Care",d:"Sitting, school runs, after care",how:"We call to confirm, introduce the agent to you, then send the agent on the requested date.",extra:{l:"Number and ages of children",ph:"e.g. 2 children, 3 and 6"},
+ s:[["Baby sitting","Quoted on confirmation"],["After care / morning & after-school care","Quoted on confirmation"],["School drop-off & pick-up","Quoted on confirmation"],["Homework help","Quoted on confirmation"],["Cooking, feeding, washing & ironing for the child","Quoted on confirmation"],["Weekend & night baby sitting","Quoted on confirmation"]]},
+{id:"thuma",ic:"🛵",t:"Thuma Mina",d:"Send someone for errands",how:"Ideal for elderly people and busy people. We confirm details, collect cash for items needed, or collect the items.",extra:{l:"Where to and what to do?",ph:"e.g. pay account at shop, collect document at clinic"},
+ s:[["Drop-offs & pick-ups","Quoted on confirmation"],["Payments","Quoted on confirmation"],["Shops, school & clinic errands","Quoted on confirmation"],["Collect documents","Quoted on confirmation"]]},
+{id:"it",ic:"💻",t:"Request IT",d:"Laptops, printers, TV, software",how:"Once you order, you bring the device to us for whatever service is required.",extra:{l:"Device & problem",ph:"e.g. HP laptop, slow, needs update"},
+ s:[["Laptop / computer set-up, maintenance, updates & repairs","Quoted on confirmation"],["Printer set-up & repairs","Quoted on confirmation"],["Software installation, updating & upgrades","Quoted on confirmation"],["New device set-up (TV channels, new computers)","Quoted on confirmation"]]}
+];
+var app=document.getElementById("app"),cat=null,sv=null,last=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function home(){cat=sv=null;app.innerHTML='<h2>What do you need help with?</h2><div class="grid">'+C.map(function(c,i){return '<button class="tile" data-c="'+i+'"><span class="ic">'+c.ic+'</span><b>'+esc(c.t)+'</b><small>'+esc(c.d)+'</small></button>'}).join("")+'</div>';
+ app.querySelectorAll(".tile").forEach(function(b){b.onclick=function(){list(+b.dataset.c)}});scrollTo(0,0)}
+function list(i){cat=C[i];app.innerHTML='<button class="back" id="b">← All services</button><h2>'+cat.ic+' '+esc(cat.t)+'</h2>'+cat.s.map(function(s,j){return '<button class="item" data-s="'+j+'"><b>'+esc(s[0])+'</b><small>'+esc(s[1])+'</small></button>'}).join("");
+ document.getElementById("b").onclick=home;app.querySelectorAll(".item").forEach(function(b){b.onclick=function(){detail(+b.dataset.s)}});scrollTo(0,0)}
+function detail(j){sv=cat.s[j];var x=cat.extra;
+ app.innerHTML='<button class="back" id="b">← '+esc(cat.t)+'</button><h2>'+esc(sv[0])+'</h2>'+
+ '<div class="box"><h3>What we do</h3><p>'+esc(sv[0])+' by our trained agents, where you are or by pick-up.</p></div>'+
+ '<div class="box"><h3>How we do it</h3><p>'+esc(cat.how)+' You book for the next day or within four days, we call or WhatsApp to confirm, and you sign off and rate the agent when the job is done.</p></div>'+
+ '<div class="box"><h3>How we charge</h3><p>'+esc(sv[1])+'. Final price and duration are confirmed when we call you.</p></div>'+
+ '<h2>Order this service</h2><div class="box"><label>Name & surname</label><input id="f_n" autocomplete="name">'+
+ '<label>Contact number</label><input id="f_p" type="tel" autocomplete="tel">'+
+ '<div class="row"><div><label>Date</label><input id="f_d" type="date"></div><div><label>Time</label><input id="f_t" type="time"></div></div>'+
+ '<label>Location / address</label><input id="f_l" autocomplete="street-address">'+
+ '<label>'+esc(x.l)+'</label><input id="f_x" placeholder="'+esc(x.ph)+'">'+
+ '<label>Special requests</label><textarea id="f_s" rows="3"></textarea>'+
+ '<label>Payment option</label><select id="f_pay">'+LOGO_PAY.map(function(p){return '<option>'+p+'</option>'}).join("")+'</select>'+
+ '<div class="err" id="err"></div><button class="send" id="send">Send order on WhatsApp</button></div>';
+ var d=document.getElementById("f_d"),m=new Date();m.setDate(m.getDate()+1);d.min=m.toISOString().slice(0,10);
+ document.getElementById("b").onclick=function(){list(C.indexOf(cat))};document.getElementById("send").onclick=submit;scrollTo(0,0)}
+function pad(n){return n<10?"0"+n:""+n}
+function orderNo(n){return pad(n.getDate())+pad(n.getMonth()+1)+pad(n.getFullYear()%100)+n.getHours()+pad(n.getMinutes())}
+function v(id){return document.getElementById(id).value.trim()}
+function submit(){
+ var o={name:v("f_n"),phone:v("f_p"),date:v("f_d"),time:v("f_t"),loc:v("f_l"),extra:v("f_x"),notes:v("f_s"),pay:v("f_pay")};
+ if(!o.name||!o.phone||!o.date||!o.time||!o.loc){document.getElementById("err").textContent="Please fill in name, contact number, date, time and location.";return}
+ var n=new Date();o.no=orderNo(n);o.sent=pad(n.getHours())+":"+pad(n.getMinutes());o.service=sv[0];o.cat=cat.t;o.price=sv[1];o.xl=cat.extra.l;o.how=cat.how;last=o;
+ try{var L=JSON.parse(localStorage.getItem("usizo_orders")||"[]");L.push(o);localStorage.setItem("usizo_orders",JSON.stringify(L))}catch(e){}
+ var msg="*Usizo Lwakho Order "+o.no+"*\nService: "+o.service+" ("+o.cat+")\nName: "+o.name+"\nContact: "+o.phone+"\nDate: "+o.date+" at "+o.time+"\nLocation: "+o.loc+"\n"+o.xl+": "+(o.extra||"-")+"\nSpecial requests: "+(o.notes||"-")+"\nPayment: "+o.pay+"\nPrice: "+o.price;
+ done(o,"https://wa.me/"+WA+"?text="+encodeURIComponent(msg))}
+function done(o,wa){
+ app.innerHTML='<div class="box done"><h2>Order ready to send</h2><div class="no">'+esc(o.no)+'</div><p>Your order number</p>'+
+ '<a href="'+wa+'" target="_blank" rel="noopener"><button class="send">1. Open WhatsApp and send</button></a>'+
+ '<button class="send alt" id="pdf">2. Download PDF order slip</button><div class="err" id="m"></div></div>'+
+ '<div class="box"><h3>Order slip</h3>'+slip(o).map(function(r){return '<p><b>'+esc(r[0])+':</b> '+esc(r[1])+'</p>'}).join("")+'</div><button class="back" id="h">← Book another service</button>';
+ document.getElementById("h").onclick=home;document.getElementById("pdf").onclick=function(){pdf(o)};scrollTo(0,0)}
+function slip(o){return[["Order number",o.no],["Requested service",o.service+" ("+o.cat+")"],["Date",o.date],["Time requested",o.time],["Time order was sent",o.sent],["Name",o.name],["Contact",o.phone],["Location",o.loc],[o.xl,o.extra||"-"],["Payment",o.pay],["Price / charging",o.price],["Service duration","Confirmed when we call you"],["Notes",o.how+" Special requests: "+(o.notes||"none")]]}
+async function pdf(o){var m=document.getElementById("m");m.textContent="";
+ try{var J=window.jspdf.jsPDF,d=new J();d.setFontSize(18);d.text("Usizo Lwakho - Order Slip",14,20);d.setFontSize(11);var y=34;
+  slip(o).forEach(function(r){var t=d.splitTextToSize(r[0]+": "+r[1],180);d.text(t,14,y);y+=t.length*6+3});
+  var dl=await claude.use("downloads");if(!dl){m.textContent="PDF download is not available in this view. Your order slip is shown below.";return}
+  await dl.save({filename:"Usizo-"+o.no+".pdf",data:d.output("blob")})}catch(e){m.textContent="Could not save the PDF. Your order slip is shown below."}}
+async function adminInit(){try{var dl=await claude.use("downloads");var L=JSON.parse(localStorage.getItem("usizo_orders")||"[]");if(!dl||!L.length)return;
+ var a=document.getElementById("admin");a.innerHTML='<a href="#" id="csv">Export orders (CSV)</a>';
+ document.getElementById("csv").onclick=function(e){e.preventDefault();var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
+  var c="Name & Surname,Order no,Contacts,Price,Service,Date,Time\n"+L.map(function(o){return[o.name,o.no,o.phone,o.price,o.service,o.date,o.time].map(q).join(",")}).join("\n");
+  dl.save({filename:"usizo-orders.csv",data:new Blob([c],{type:"text/csv"})}).catch(function(){})}}catch(e){}}
+home();adminInit();
+</script>
+</body>
+</html>
