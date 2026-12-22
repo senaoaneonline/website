@@ -40,7 +40,7 @@ label{display:grid;gap:3px;font-size:12px;color:var(--mut)}label input,label sel
 .thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);cursor:pointer}.th{position:relative}.th button{position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:50%;line-height:18px}#lb{width:min(900px,94vw);padding:8px}#lb img{width:auto;height:auto;max-height:80vh;cursor:default}
 @media(max-width:480px){form{grid-template-columns:1fr}}
 </style></head>
-<body><div class="wrap"><div id="app"></div></div><dialog id="dlg"></dialog><dialog id="lb"></dialog>
+<body><div class="wrap"><div id="app"></div></div><dialog id="dlg"></dialog>
 <script id="data" type="application/json">[
 {"id":1,"company":"Miyu Glass","scope":"Google Maps + Facebook + Web","gacc":"Mara","ai":"","platform":"","contact":"083 502 2268","day":"","price":350,"pays":[150],"status":"In Progress","notes":"Checked off in notebook","logged":""},
 {"id":2,"company":"Spankie Corporates","scope":"Google + Website + Facebook","gacc":"","ai":"","platform":"","contact":"","day":"Tue4","price":1000,"pays":[],"status":"Pending","notes":"Deposit marked only as 'R'","logged":""},
@@ -57,7 +57,9 @@ label{display:grid;gap:3px;font-size:12px;color:var(--mut)}label input,label sel
 ]</script>
 <script>
 const $=s=>document.querySelector(s);
-let jobs=JSON.parse($('#data').textContent),q='',sf='All',art=null,tm,msgTxt='',assets=null,curImgs=[];
+const STORE='senaoane-work-tracker-v1';
+let jobs;try{jobs=JSON.parse(localStorage.getItem(STORE)||$('#data').textContent)}catch(e){jobs=JSON.parse($('#data').textContent)}
+let q='',sf='All',tm,msgTxt='Saved on this device';
 const ST=['Pending','In Progress','Completed','On Hold','Cancelled'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=n=>'R\u00a0'+Number(n||0).toLocaleString('en-ZA');
@@ -71,10 +73,11 @@ function render(){
  const list=jobs.filter(j=>(sf==='All'||j.status===sf)&&(j.company+' '+j.scope+' '+j.notes+' '+j.contact).toLowerCase().includes(q.toLowerCase()));
  $('#app').innerHTML=`<h1>Work Tracker</h1><div class="sub">Jobs, progress &amp; payments</div>
  <div class="sum"><div class="box"><span>Jobs (open / total)</span><b>${open} / ${jobs.length}</b></div><div class="box"><span>Total quoted</span><b>${R(quoted)}</b></div><div class="box"><span>Received</span><b class="ok">${R(rec)}</b></div><div class="box"><span>Outstanding</span><b class="${out?'neg':''}">${R(out)}</b></div></div>
- <div class="bar"><input id="q" placeholder="Search company, scope, notes…" value="${esc(q)}"><select id="sf">${['All',...ST].map(s=>`<option${s===sf?' selected':''}>${s}</option>`).join('')}</select><button class="p" data-a="new">+ Add job</button><button data-a="csv">Export CSV</button></div>
+ <div class="sub">Edits save in this browser on this device. They do not sync between devices.</div>
+ <div class="bar"><input id="q" placeholder="Search company, scope, notes…" value="${esc(q)}"><select id="sf">${['All',...ST].map(s=>`<option${s===sf?' selected':''}>${s}</option>`).join('')}</select><button class="p" data-a="new">+ Add job</button><button data-a="csv">Export CSV</button><button data-a="reset">Reset to original</button></div>
  <div id="msg">${esc(msgTxt)}</div>
  <div class="grid">${list.map(card).join('')||'<div class="empty">No jobs match.</div>'}</div>`;
- if(!art&&!msgTxt)setMsg('Changes are not being saved in this view.');
+
 }
 function card(j){
  const p=paid(j),pr=+j.price||0,bal=pr-p,pct=pr?Math.min(100,p/pr*100):0;
@@ -83,13 +86,11 @@ function card(j){
  <div class="nums"><div>Price<b>${pr?R(pr):'—'}</b></div><div>Paid<b class="ok">${R(p)}</b></div><div>Balance<b class="${bal>0?'neg':''}">${pr?R(bal):'—'}</b></div></div>
  <div class="prog"><i style="width:${pct}%"></i></div>
  ${j.notes?`<div class="note">${esc(j.notes)}</div>`:''}
- ${(j.images||[]).length?'<div class="thumbs">'+j.images.map(i=>`<img src="/_blob/${esc(i)}" alt="" data-a="view" data-src="${esc(i)}">`).join('')+'</div>':''}
  <div class="meta">${[j.contact,j.platform,j.ai,j.gacc&&'Acc: '+j.gacc,j.day,j.logged&&'Logged '+j.logged].filter(Boolean).map(esc).join(' · ')}</div>
  <div><button data-a="edit" data-id="${j.id}">Edit / add payment</button></div></div>`;
 }
 function openForm(id){
  const j=id?jobs.find(x=>x.id==id):{id:0,company:'',scope:'',gacc:'',ai:'',platform:'',contact:'',day:'',price:'',pays:[],status:'Pending',notes:''};
- curImgs=[...(j.images||[])];
  const f=(k,l,t)=>`<label>${l}<input name="${k}" type="${t||'text'}" value="${esc(j[k])}"></label>`;
  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2>${id?'Edit job':'New job'}</h2>
  ${f('company','Company')}${f('contact','Contact')}
@@ -98,21 +99,15 @@ function openForm(id){
  <label class="full">Payments received (R)<div class="pays" id="pays">${j.pays.map(p=>`<input type="number" value="${p}">`).join('')}</div></label>
  <div class="full"><button type="button" data-a="addpay">+ Add payment</button></div>
  ${f('platform','Website platform')}${f('gacc','Google account')}${f('ai','AI / tool notes')}${f('day','Day')}
- <div class="full"><label>Photos / images${assets?'<input type="file" id="fi" accept="image/*" multiple>':''}</label>${assets?'':'<span class="scope">Uploads are unavailable in this view.</span>'}<div class="thumbs" id="ft">${thumbsHtml()}</div></div>
  <label class="full">Notes / progress<textarea name="notes" rows="3">${esc(j.notes)}</textarea></label>
  <div class="acts"><span>${id?' <button type="button" class="d" data-a="del" data-id="'+id+'">Delete</button>':''}</span><span><button type="button" data-a="close">Cancel</button> <button class="p" type="submit" data-a="save" data-id="${id}">Save</button></span></div></form>`;
  $('#dlg').showModal();
-}
-function thumbsHtml(){return curImgs.map(i=>`<span class="th"><img src="/_blob/${esc(i)}" alt=""><button type="button" data-a="rmimg" data-id="${esc(i)}">×</button></span>`).join('')}
-async function upload(inp){
- const fs=[...inp.files];inp.value='';if(!assets||!fs.length)return;
- for(const f of fs){try{const r=await assets.upload(f);curImgs.push(r.id);$('#ft').innerHTML=thumbsHtml()}catch(e){$('#ft').insertAdjacentHTML('afterend','<div class="scope">An upload failed.</div>')}}
 }
 function saveForm(id){
  const f=$('#f'),g=n=>f.elements[n].value.trim();
  if(!g('company'))return false;
  const pays=[...document.querySelectorAll('#pays input')].map(i=>+i.value).filter(n=>n);
- const o={company:g('company'),scope:g('scope'),contact:g('contact'),price:+g('price')||0,status:f.elements.status.value,pays,platform:g('platform'),gacc:g('gacc'),ai:g('ai'),day:g('day'),notes:f.elements.notes.value.trim(),images:curImgs};
+ const o={company:g('company'),scope:g('scope'),contact:g('contact'),price:+g('price')||0,status:f.elements.status.value,pays,platform:g('platform'),gacc:g('gacc'),ai:g('ai'),day:g('day'),notes:f.elements.notes.value.trim()};
  if(id){Object.assign(jobs.find(x=>x.id==id),o)}else{jobs.push({id:Math.max(0,...jobs.map(x=>x.id))+1,logged:new Date().toISOString().slice(0,10),...o})}
  return true;
 }
@@ -122,33 +117,21 @@ document.addEventListener('click',e=>{
  else if(a==='addpay'){const i=document.createElement('input');i.type='number';$('#pays').appendChild(i);i.focus()}
  else if(a==='save'){e.preventDefault();if(saveForm(+id||0)){$('#dlg').close();render();save()}}
  else if(a==='del'){if(b.dataset.sure){jobs=jobs.filter(x=>x.id!=id);$('#dlg').close();render();save()}else{b.dataset.sure=1;b.textContent='Tap again to confirm delete'}}
- else if(a==='rmimg'){curImgs=curImgs.filter(x=>x!==id);$('#ft').innerHTML=thumbsHtml()}
- else if(a==='view'){$('#lb').innerHTML='<img src="/_blob/'+esc(b.dataset.src)+'" alt=""><button data-a="lbclose" style="margin:8px">Close</button>';$('#lb').showModal()}
- else if(a==='lbclose')$('#lb').close();
+ else if(a==='reset'){if(confirm('Reset all changes on this device to the original tracker data?')){localStorage.removeItem(STORE);jobs=JSON.parse($('#data').textContent);render();setMsg('Reset to original data')}}
  else if(a==='csv')exportCsv();
 });
 document.addEventListener('change',e=>{
  if(e.target.matches('.st')){jobs.find(x=>x.id==e.target.dataset.id).status=e.target.value;render();save()}
  if(e.target.id==='sf'){sf=e.target.value;render()}
- if(e.target.id==='fi')upload(e.target);
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}});
-function save(){clearTimeout(tm);setMsg('Saving…');tm=setTimeout(doSave,700)}
-async function doSave(){
- if(!art){setMsg('Could not save here — open your own copy of this page.');return}
- const c=document.documentElement.cloneNode(true);
- c.querySelector('#app').innerHTML='';const d=c.querySelector('#dlg');d.innerHTML='';d.removeAttribute('open');const lb=c.querySelector('#lb');lb.innerHTML='';lb.removeAttribute('open');
- c.querySelector('#data').textContent=JSON.stringify(jobs).replace(/</g,'\\u003c');
- try{await art.publish('<!doctype html>\n'+c.outerHTML)}catch(e){setMsg(e&&e.code==='conflict'?'Updated elsewhere — reloading':'Could not save ('+((e&&e.code)||'error')+')')}
-}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(jobs));setMsg('Saved on this device')}catch(e){setMsg('Could not save: device storage is full or unavailable')}}
 async function exportCsv(){
- const dl=window.claude&&await claude.use('downloads');if(!dl){setMsg('Export not available here.');return}
  const h=['Company','Scope','Contact','Price','Paid','Balance','Status','Notes'];
  const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
  const rows=jobs.map(j=>[j.company,j.scope,j.contact,j.price,paid(j),(+j.price||0)-paid(j),j.status,j.notes].map(cell).join(','));
- try{await dl.save({filename:'jobs-tracker.csv',data:[h.join(','),...rows].join('\n')})}catch(e){}
+ const blob=new Blob(['\ufeff'+[h.join(','),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jobs-tracker.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 render();
-if(window.claude)claude.use('assets').then(a=>{assets=a}).catch(()=>{});
-if(window.claude)claude.use('artifact').then(a=>{art=a;if(a&&msgTxt.startsWith('Changes are not'))setMsg('')}).catch(()=>{});
+
 </script></body></html>
