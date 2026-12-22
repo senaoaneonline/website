@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Work Tracker</title>
+<meta name="claude:search" content="A personal jobs and payments tracker for freelance web and Google Business work. Add jobs, update status and notes, record deposits and payments, and see quoted, received and outstanding totals. Works like a spreadsheet tracker turned into an app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--bd:#e3e1da;--ac:#1d6b5a;--acx:#fff;--red:#b42318;--sh:0 1px 2px rgba(0,0,0,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1e2125;--tx:#e8e8e6;--mut:#9aa0a6;--bd:#30343a;--ac:#4fb59d;--acx:#0b1f1a;--red:#f97066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1e2125;--tx:#e8e8e6;--mut:#9aa0a6;--bd:#30343a;--ac:#4fb59d;--acx:#0b1f1a;--red:#f97066;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;box-shadow:var(--sh)}
+.box b{display:block;font-size:20px;margin-top:2px}.box span{color:var(--mut);font-size:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;max-width:100%}
+.bar input{flex:1;min-width:140px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.d{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.job{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px}
+.job h3{margin:0;font-size:16px;overflow-wrap:anywhere}.row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.scope{color:var(--mut);font-size:13px}.nums{display:flex;gap:14px;font-size:13px;flex-wrap:wrap}.nums b{display:block;font-size:15px}
+.prog{height:6px;background:var(--bd);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.note{font-size:13px;background:var(--bg);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.meta{font-size:12px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+.st{font-size:13px;padding:5px 8px}
+.neg{color:var(--red)}.ok{color:var(--ac)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);padding:0;width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+form{padding:16px;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+form h2{grid-column:1/-1;margin:0;font-size:18px}
+label{display:grid;gap:3px;font-size:12px;color:var(--mut)}label input,label select,label textarea{color:var(--tx);font-size:15px;width:100%}
+.full{grid-column:1/-1}.pays{display:flex;gap:6px;flex-wrap:wrap}.pays input{width:100px}
+.acts{grid-column:1/-1;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#msg{font-size:12px;color:var(--mut);min-height:16px;margin:-6px 0 8px}
+.empty{color:var(--mut);padding:30px;text-align:center}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);cursor:pointer}.th{position:relative}.th button{position:absolute;top:-6px;right:-6px;padding:0 6px;border-radius:50%;line-height:18px}#lb{width:min(900px,94vw);padding:8px}#lb img{width:auto;height:auto;max-height:80vh;cursor:default}
+@media(max-width:480px){form{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap"><div id="app"></div></div><dialog id="dlg"></dialog><dialog id="lb"></dialog>
+<script id="data" type="application/json">[
+{"id":1,"company":"Miyu Glass","scope":"Google Maps + Facebook + Web","gacc":"Mara","ai":"","platform":"","contact":"083 502 2268","day":"","price":350,"pays":[150],"status":"In Progress","notes":"Checked off in notebook","logged":""},
+{"id":2,"company":"Spankie Corporates","scope":"Google + Website + Facebook","gacc":"","ai":"","platform":"","contact":"","day":"Tue4","price":1000,"pays":[],"status":"Pending","notes":"Deposit marked only as 'R'","logged":""},
+{"id":3,"company":"Star Town Hardware","scope":"Google + Facebook + Web + PDF","gacc":"","ai":"","platform":"","contact":"082 054 2476","day":"Tue","price":1500,"pays":[650],"status":"In Progress","notes":"650 was written under Total column in the notebook","logged":""},
+{"id":4,"company":"Limpopo Archaeor","scope":"Facebook + Web","gacc":"","ai":"","platform":"","contact":"","day":"","price":0,"pays":[],"status":"Pending","notes":"Price not specified (only 'R' written)","logged":""},
+{"id":5,"company":"Kaycee Beauty Bar","scope":"Google + Facebook + Website + PDF","gacc":"","ai":"","platform":"","contact":"","day":"","price":450,"pays":[250],"status":"In Progress","notes":"Checked off in notebook","logged":""},
+{"id":6,"company":"Za Khele","scope":"Website Complex","gacc":"","ai":"","platform":"","contact":"","day":"","price":450,"pays":[100,250,100],"status":"In Progress","notes":"","logged":""},
+{"id":7,"company":"Elevation Experience","scope":"Website","gacc":"","ai":"","platform":"","contact":"","day":"","price":1200,"pays":[100,120],"status":"In Progress","notes":"Checked off in notebook","logged":""},
+{"id":8,"company":"Sesifikile","scope":"Website","gacc":"","ai":"","platform":"Webflow","contact":"","day":"","price":650,"pays":[100],"status":"Pending","notes":"","logged":""},
+{"id":9,"company":"Siphamandla (Unveil Tie Ve)","scope":"Facebook + Website + PDF","gacc":"","ai":"","platform":"","contact":"","day":"Tue6","price":650,"pays":[100],"status":"Pending","notes":"Name partially unclear in handwriting","logged":""},
+{"id":10,"company":"Baphney","scope":"","gacc":"","ai":"","platform":"","contact":"","day":"Tue5","price":0,"pays":[],"status":"Pending","notes":"Scope of work not filled in notebook","logged":""},
+{"id":11,"company":"Qonyeng Bokkerig","scope":"Website + Facebook","gacc":"","ai":"Cloud","platform":"Webflow","contact":"","day":"","price":0,"pays":[],"status":"Pending","notes":"","logged":""},
+{"id":12,"company":"Nyambase Cafe","scope":"Website + Google","gacc":"","ai":"Cloud","platform":"Webflow","contact":"","day":"","price":0,"pays":[],"status":"Pending","notes":"","logged":""}
+]</script>
+<script>
+const $=s=>document.querySelector(s);
+let jobs=JSON.parse($('#data').textContent),q='',sf='All',art=null,tm,msgTxt='',assets=null,curImgs=[];
+const ST=['Pending','In Progress','Completed','On Hold','Cancelled'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>'R\u00a0'+Number(n||0).toLocaleString('en-ZA');
+const paid=j=>j.pays.reduce((a,b)=>a+(+b||0),0);
+function setMsg(t){msgTxt=t;const m=$('#msg');if(m)m.textContent=t}
+function render(){
+ const act=jobs.filter(j=>j.status!=='Cancelled');
+ const quoted=act.reduce((a,j)=>a+(+j.price||0),0),rec=jobs.reduce((a,j)=>a+paid(j),0);
+ const out=act.reduce((a,j)=>a+Math.max(0,(+j.price||0)-paid(j)),0);
+ const open=jobs.filter(j=>['Pending','In Progress','On Hold'].includes(j.status)).length;
+ const list=jobs.filter(j=>(sf==='All'||j.status===sf)&&(j.company+' '+j.scope+' '+j.notes+' '+j.contact).toLowerCase().includes(q.toLowerCase()));
+ $('#app').innerHTML=`<h1>Work Tracker</h1><div class="sub">Jobs, progress &amp; payments</div>
+ <div class="sum"><div class="box"><span>Jobs (open / total)</span><b>${open} / ${jobs.length}</b></div><div class="box"><span>Total quoted</span><b>${R(quoted)}</b></div><div class="box"><span>Received</span><b class="ok">${R(rec)}</b></div><div class="box"><span>Outstanding</span><b class="${out?'neg':''}">${R(out)}</b></div></div>
+ <div class="bar"><input id="q" placeholder="Search company, scope, notes…" value="${esc(q)}"><select id="sf">${['All',...ST].map(s=>`<option${s===sf?' selected':''}>${s}</option>`).join('')}</select><button class="p" data-a="new">+ Add job</button><button data-a="csv">Export CSV</button></div>
+ <div id="msg">${esc(msgTxt)}</div>
+ <div class="grid">${list.map(card).join('')||'<div class="empty">No jobs match.</div>'}</div>`;
+ if(!art&&!msgTxt)setMsg('Changes are not being saved in this view.');
+}
+function card(j){
+ const p=paid(j),pr=+j.price||0,bal=pr-p,pct=pr?Math.min(100,p/pr*100):0;
+ return `<div class="job"><div class="row"><h3>${esc(j.company)}</h3><select class="st" data-id="${j.id}">${ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="scope">${esc(j.scope)||'No scope entered'}</div>
+ <div class="nums"><div>Price<b>${pr?R(pr):'—'}</b></div><div>Paid<b class="ok">${R(p)}</b></div><div>Balance<b class="${bal>0?'neg':''}">${pr?R(bal):'—'}</b></div></div>
+ <div class="prog"><i style="width:${pct}%"></i></div>
+ ${j.notes?`<div class="note">${esc(j.notes)}</div>`:''}
+ ${(j.images||[]).length?'<div class="thumbs">'+j.images.map(i=>`<img src="/_blob/${esc(i)}" alt="" data-a="view" data-src="${esc(i)}">`).join('')+'</div>':''}
+ <div class="meta">${[j.contact,j.platform,j.ai,j.gacc&&'Acc: '+j.gacc,j.day,j.logged&&'Logged '+j.logged].filter(Boolean).map(esc).join(' · ')}</div>
+ <div><button data-a="edit" data-id="${j.id}">Edit / add payment</button></div></div>`;
+}
+function openForm(id){
+ const j=id?jobs.find(x=>x.id==id):{id:0,company:'',scope:'',gacc:'',ai:'',platform:'',contact:'',day:'',price:'',pays:[],status:'Pending',notes:''};
+ curImgs=[...(j.images||[])];
+ const f=(k,l,t)=>`<label>${l}<input name="${k}" type="${t||'text'}" value="${esc(j[k])}"></label>`;
+ $('#dlg').innerHTML=`<form method="dialog" id="f"><h2>${id?'Edit job':'New job'}</h2>
+ ${f('company','Company')}${f('contact','Contact')}
+ <label class="full">Scope of work<input name="scope" value="${esc(j.scope)}"></label>
+ ${f('price','Price (R)','number')}<label>Status<select name="status">${ST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></label>
+ <label class="full">Payments received (R)<div class="pays" id="pays">${j.pays.map(p=>`<input type="number" value="${p}">`).join('')}</div></label>
+ <div class="full"><button type="button" data-a="addpay">+ Add payment</button></div>
+ ${f('platform','Website platform')}${f('gacc','Google account')}${f('ai','AI / tool notes')}${f('day','Day')}
+ <div class="full"><label>Photos / images${assets?'<input type="file" id="fi" accept="image/*" multiple>':''}</label>${assets?'':'<span class="scope">Uploads are unavailable in this view.</span>'}<div class="thumbs" id="ft">${thumbsHtml()}</div></div>
+ <label class="full">Notes / progress<textarea name="notes" rows="3">${esc(j.notes)}</textarea></label>
+ <div class="acts"><span>${id?' <button type="button" class="d" data-a="del" data-id="'+id+'">Delete</button>':''}</span><span><button type="button" data-a="close">Cancel</button> <button class="p" type="submit" data-a="save" data-id="${id}">Save</button></span></div></form>`;
+ $('#dlg').showModal();
+}
+function thumbsHtml(){return curImgs.map(i=>`<span class="th"><img src="/_blob/${esc(i)}" alt=""><button type="button" data-a="rmimg" data-id="${esc(i)}">×</button></span>`).join('')}
+async function upload(inp){
+ const fs=[...inp.files];inp.value='';if(!assets||!fs.length)return;
+ for(const f of fs){try{const r=await assets.upload(f);curImgs.push(r.id);$('#ft').innerHTML=thumbsHtml()}catch(e){$('#ft').insertAdjacentHTML('afterend','<div class="scope">An upload failed.</div>')}}
+}
+function saveForm(id){
+ const f=$('#f'),g=n=>f.elements[n].value.trim();
+ if(!g('company'))return false;
+ const pays=[...document.querySelectorAll('#pays input')].map(i=>+i.value).filter(n=>n);
+ const o={company:g('company'),scope:g('scope'),contact:g('contact'),price:+g('price')||0,status:f.elements.status.value,pays,platform:g('platform'),gacc:g('gacc'),ai:g('ai'),day:g('day'),notes:f.elements.notes.value.trim(),images:curImgs};
+ if(id){Object.assign(jobs.find(x=>x.id==id),o)}else{jobs.push({id:Math.max(0,...jobs.map(x=>x.id))+1,logged:new Date().toISOString().slice(0,10),...o})}
+ return true;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='new')openForm(0);else if(a==='edit')openForm(id);else if(a==='close')$('#dlg').close();
+ else if(a==='addpay'){const i=document.createElement('input');i.type='number';$('#pays').appendChild(i);i.focus()}
+ else if(a==='save'){e.preventDefault();if(saveForm(+id||0)){$('#dlg').close();render();save()}}
+ else if(a==='del'){if(b.dataset.sure){jobs=jobs.filter(x=>x.id!=id);$('#dlg').close();render();save()}else{b.dataset.sure=1;b.textContent='Tap again to confirm delete'}}
+ else if(a==='rmimg'){curImgs=curImgs.filter(x=>x!==id);$('#ft').innerHTML=thumbsHtml()}
+ else if(a==='view'){$('#lb').innerHTML='<img src="/_blob/'+esc(b.dataset.src)+'" alt=""><button data-a="lbclose" style="margin:8px">Close</button>';$('#lb').showModal()}
+ else if(a==='lbclose')$('#lb').close();
+ else if(a==='csv')exportCsv();
+});
+document.addEventListener('change',e=>{
+ if(e.target.matches('.st')){jobs.find(x=>x.id==e.target.dataset.id).status=e.target.value;render();save()}
+ if(e.target.id==='sf'){sf=e.target.value;render()}
+ if(e.target.id==='fi')upload(e.target);
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const p=e.target.selectionStart;render();const i=$('#q');i.focus();i.setSelectionRange(p,p)}});
+function save(){clearTimeout(tm);setMsg('Saving…');tm=setTimeout(doSave,700)}
+async function doSave(){
+ if(!art){setMsg('Could not save here — open your own copy of this page.');return}
+ const c=document.documentElement.cloneNode(true);
+ c.querySelector('#app').innerHTML='';const d=c.querySelector('#dlg');d.innerHTML='';d.removeAttribute('open');const lb=c.querySelector('#lb');lb.innerHTML='';lb.removeAttribute('open');
+ c.querySelector('#data').textContent=JSON.stringify(jobs).replace(/</g,'\\u003c');
+ try{await art.publish('<!doctype html>\n'+c.outerHTML)}catch(e){setMsg(e&&e.code==='conflict'?'Updated elsewhere — reloading':'Could not save ('+((e&&e.code)||'error')+')')}
+}
+async function exportCsv(){
+ const dl=window.claude&&await claude.use('downloads');if(!dl){setMsg('Export not available here.');return}
+ const h=['Company','Scope','Contact','Price','Paid','Balance','Status','Notes'];
+ const cell=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const rows=jobs.map(j=>[j.company,j.scope,j.contact,j.price,paid(j),(+j.price||0)-paid(j),j.status,j.notes].map(cell).join(','));
+ try{await dl.save({filename:'jobs-tracker.csv',data:[h.join(','),...rows].join('\n')})}catch(e){}
+}
+render();
+if(window.claude)claude.use('assets').then(a=>{assets=a}).catch(()=>{});
+if(window.claude)claude.use('artifact').then(a=>{art=a;if(a&&msgTxt.startsWith('Changes are not'))setMsg('')}).catch(()=>{});
+</script></body></html>
